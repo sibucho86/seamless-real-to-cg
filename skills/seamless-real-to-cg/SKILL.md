@@ -26,7 +26,12 @@ few pixels off, and the viewer sees double edges. So step 4 deserves the most ca
 yourself. Numbers tell you what is clearly wrong. Whether it is good, you have to see.
 
 **What is only in the footage** goes with the photo: a wall, a cable, a tool on the table. Between the cuts the model stands alone on a
-plain table in front of a plain background; `look` sets their colours, but it cannot keep the wall. Tell the user when you show the preview.
+plain table in front of a plain background; `look` sets their colours, but it cannot keep the wall. That is how it is meant: the camera can move then,
+and no footage shows what is behind the machine. Tell the user when you show the preview.
+
+**Let the commands make all the pictures**, up to the finished mp4. A script of your own that renders the parts and pastes them over the footage may look quicker,
+but all that hides the cuts is in `preview` and `build`: the photo on the shapes, shadows, blur, grain, sound, and the checks at the end. If
+something cannot be done with the entries of `project.json`, tell the user what is not possible instead of building around it.
 
 `R2C` stands for `python "<folder of this SKILL.md>/scripts/r2c.py"` (or `python3`, `py -3`). Every command ends with a line
 `NEXT:` that says how to go on. Exit codes: 0 done, 1 a check did not pass, 2 something has to be corrected first (the message
@@ -156,7 +161,8 @@ R2C preview --at 5 7.5 -p PROJECT   # single moments (seconds of the CG part) â†
 R2C preview -p PROJECT              # the whole video in small, a minute or two, without Blender
 ```
 
-Is the important part visible? Does text cover it? Do parts run into each other? Changes are cheap now and expensive after
+Is the important part visible? If a disc or an arm is in front of it, make that see-through as well (`ghost` with `amount` 0.7-0.8), or look from
+another side. Does text cover it? Do parts run into each other? Changes are cheap now and expensive after
 rendering. Show the user `work/preview.mp4` before the long render, and say how long the render will take.
 
 ## 6. Build

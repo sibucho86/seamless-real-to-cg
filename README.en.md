@@ -33,6 +33,8 @@ The more of these are true, the less the cut shows.
 Things without a fixed shape (cloth, liquids) and mirror-like surfaces do not work well. Each CG part has one colour; patterns, lettering and transparent
 materials are not reproduced.
 
+During the CG part the table and the background are plain. A wall, a cable or things on the table fade away after the change, and come back with the real picture.
+
 ## What you need
 
 | | needed | for |

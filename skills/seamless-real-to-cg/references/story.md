@@ -24,8 +24,9 @@ Do not cut off the calm second at the end. The way back needs it as much as the 
 
 ## Which effect for what
 
-- **`ghost`** (see-through): for covers and housings in front of the mechanism. `amount` 0.9 leaves a hint of the shape. Several ghosts behind
-  each other get muddy; hide the ones that are not needed.
+- **`ghost`** (see-through): for covers and housings in front of the mechanism. `amount` 0.9 leaves a hint of the shape. A disc or an arm that
+  moves in front of what matters can be see-through, too; 0.7-0.8 keeps its movement readable. Several ghosts behind each other get muddy;
+  hide the ones that are not needed.
 - **`cut`**: when the inside is solid, or when it matters how things touch each other. Only closed solids get a filled cut face. Cut the housing
   and leave shafts and gears whole; that is how technical drawings do it, and it reads best.
 - **`hide`**: small parts that only disturb (screws, clips).
