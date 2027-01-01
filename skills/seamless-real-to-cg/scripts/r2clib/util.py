@@ -46,7 +46,7 @@ def quoted(text):
     text = text.replace("\\", "/") if os.name == "nt" else text
     if re.match(r"^[\w/:.%+-]+$", text):
         return text
-    return shlex.quote(text) if _bash() else "'%s'" % text.replace("'", "''")
+    return shlex.quote(text) if _bash() else "'%s'" % re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", text)      # PowerShell takes typographic quotes for quotes
 
 
 def typed(path, *names):
@@ -60,7 +60,7 @@ def typed(path, *names):
         rest = full[len(home):].replace("\\", "/") if os.name == "nt" else full[len(home):]
         if re.match(r"^[\w/:.+-]+$", rest):
             return "~" + rest                                            # needs no quotes, in any shell
-        word = '"$HOME%s"' % rest if not re.search(r'["$`\\]', rest) else quoted(full)
+        word = '"$HOME%s"' % rest if not re.search('["$`\\\\\u201c\u201d\u201e]', rest) else quoted(full)
     else:
         word = quoted(full)
     return word if _bash() or word[0] not in "\"'" else "& " + word      # `&` is for PowerShell

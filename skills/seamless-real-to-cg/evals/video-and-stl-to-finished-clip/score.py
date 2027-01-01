@@ -79,8 +79,9 @@ def main(folder):
     row(bool(film) and os.path.getmtime(f) > os.path.getmtime(film) - 2, "the checks belong to this video in out/", "%s" % report["video"])
     try:                                                                # what is really to be seen, whatever it was done with
         pl, i = Plan(p, Clip(p.work), quiet=True), part[name["cover"]]
-        V = p.parts[i].V
-        cut = np.array([(V @ M[i, :3, :3].T + M[i, :3, 3] @ np.eye(3)) @ pl.cut_dir[i] < c for M, c in zip(pl.M, pl.cut[:, i])]).mean(1)
+        V = p.parts[i].V[p.parts[i].F]                                  # by surface, not by corners: screw heads have many of those
+        size, mid = np.linalg.norm(np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), axis=1), V.mean(1)
+        cut = np.array([size[(mid @ M[i, :3, :3].T + M[i, :3, 3]) @ pl.cut_dir[i] < c].sum() for M, c in zip(pl.M, pl.cut[:, i])]) / size.sum()
         away = (pl.ghost[:, i] > 0.5) | (cut > 0.2) | (np.linalg.norm(pl.shift[:, i], axis=1) > 0.25 * p.size)
         row(away.sum() / pl.fps >= 3, "the cover is out of the way for 3 seconds or more", "%.1f s" % (away.sum() / pl.fps))
     except R2CError as e:

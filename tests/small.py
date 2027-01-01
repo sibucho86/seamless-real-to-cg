@@ -21,6 +21,7 @@ from r2clib.util import R2CError  # noqa: E402
 import numpy as np  # noqa: E402
 
 bad = []
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")               # not every terminal has every letter
 
 
 def check(good, text, more=""):
@@ -59,6 +60,7 @@ def cycles():
             ("a cam", full(b={"follows": "a", "curve": [[0, 0], [180, 8], [270, 3]], "kind": "slide"}), 360),
             ("a slide that never comes back", full(b={"follows": "a", "ratio": 0.1, "kind": "slide"}), None),
             ("a screw in metres", full(b={"expr": "0.002*a/360", "kind": "slide"}), None),
+            ("a crank that creeps on", full(b={"expr": "1000*cos(a) + a/360", "kind": "slide"}), None),
             ("a crank in metres", full(b={"expr": "0.002*cos(a)", "kind": "slide"}), 360),
             ("a formula without a value at some angles", full(b={"expr": "a/(360 - a)"}), None),
             ("two ratios that never meet", full(b={"expr": "a*1.41421356"}, c={"expr": "a*1.7320508"}), None)):
@@ -196,15 +198,19 @@ def model(folder):
 
 
 class Racked(plan.Plan):
-    """Only the part of a Plan that decides how far the free axis turns, for a crank that drives a rack."""
+    """Only the part of a Plan that decides how far the free axis turns, for a crank that drives a rack (or nothing)."""
 
-    def __init__(self, speed, a=(40.0, 1.5), b=(300.0, 1.5), N=240, F=12):
-        axes = project.Axes({"crank": {"dir": "-y"}, "rack": {"kind": "slide", "dir": "x", "follows": "crank", "ratio": "94.248/360"}})
+    def __init__(self, speed, a=(40.0, 1.5), b=(300.0, 1.5), N=240, F=12, rack=True):
+        axes = {"crank": {"dir": "-y"}, "rack": {"kind": "slide", "dir": "x", "follows": "crank", "ratio": "94.248/360"}}
+        axes = project.Axes(axes if rack else {"crank": axes["crank"]})
         track = lambda at, k0: dict(frames=list(range(k0 - 5, k0 + 2 * F)), angles={"crank": [at[0] + at[1] * (k - k0) for k in range(k0 - 5, k0 + 2 * F)]}, offsets={})
         self.p = types.SimpleNamespace(axes=axes, c={"cg": {"speed": speed, "period": "auto"}}, parts=[], groups={}, unit=lambda x: 1.0, value=lambda x, v: "%.1f" % v)
         self.A, self.N, self.F, self.fps, self.settle, self.notes, self.n = dict(track_in=track(a, 30), track_out=track(b, 90)), N, F, 30.0, 15, [], np.arange(N)
         self.a, self.b, self.goal = 30, 90, b[0]
         self._angles()
+
+    def _look_alike(self, x, full):
+        return full, None
 
 
 def no_way_round():
@@ -216,8 +222,13 @@ def no_way_round():
     q = Racked({"crank": [[0, 60], [5, 60], [7, -30]]}, (0.0, 0.0), (-50.0, 0.0))
     d = np.sign(np.diff(q.free["crank"][q.F:q.N - q.F + 1]).round(6))
     check((np.diff(d[d != 0]) != 0).sum() == 1 and abs(q.free["crank"][q.N - q.F] + 50) < 1e-6 and any("-50.0" in n for n in q.notes), "there and back turns round once, and it says what does not add up")
+    q = Racked({"crank": [[0, 45], [1, 45], [1.5, 0], [6, 0], [6.5, 45], [8, 45]]}, (0.0, 1.5), (80.0, 1.5))
+    d = np.diff(q.free["crank"])
+    check(d.min() > -1e-6 and np.abs(d[75:150]).max() < 1e-6 and abs(q.free["crank"][q.N - q.F] - 80) < 1e-6, "a stop in the middle stays one, and nothing turns back", "%.2f" % d.min())
     q = Racked(0, (0.0, 1.5), (300.0, 1.5))
     top = np.abs(np.diff(q.free["crank"])).max() * q.fps
+    far = [Racked("auto", (0.0, v), (4.0, v), rack=False).skip["crank"] for v in (-0.01, 0.0, 0.01)]
+    check(not any(far), "what stands still does not make a whole turn to get 4 degrees further", str(far))
     check(top < 120 and any("adds up to" in n for n in q.notes), "a stop that cannot be does not make it race, and is not kept quiet", "%.0f deg per second" % top)
 
 
@@ -248,7 +259,7 @@ def typing():
                 continue
             word = util.typed(os.path.join(home, "a b", "x"))
             check(os.path.basename(home) not in word and (word[:2] == "& ") == (not kind), "a path with a space, for %s" % os.path.basename(shell), word)
-            for path in (os.path.join(home, "a b", "x"), os.path.join(os.path.abspath(os.sep), "it's $HOME (1)", "gear$(echo 1) %d `x`.mp4"), os.path.join(os.path.abspath(os.sep), "plain", "歯車_1.mp4")):
+            for path in (os.path.join(home, "a b", "x"), os.path.join(os.path.abspath(os.sep), "it's $HOME (1)", "gear\u2019s$(echo 1) %d `x`.mp4"), os.path.join(os.path.abspath(os.sep), "plain", "歯車_1.mp4")):
                 text = util.typed(path) if path.startswith(home) else util.quoted(path)
                 text = text[2:] if text[:2] == "& " else text
                 r = subprocess.run([shell, "-c" if kind else "-Command", ("printf %%s %s" if kind else "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output %s") % text], stdout=subprocess.PIPE)

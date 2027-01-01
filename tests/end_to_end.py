@@ -22,6 +22,7 @@ from r2clib import demo, differ, footage, meshio, project, raster, util  # noqa:
 import numpy as np  # noqa: E402
 
 bad = []
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")               # like r2c.py, which writes to the same place
 
 
 def check(good, text):

@@ -281,7 +281,7 @@ class Axes:
             return (np.abs(np.where(turn, (e + 180) % 360 - 180, e)) <= room).all()
         try:
             V = np.array([at(x) for x in X])
-            room = np.where(turn, 0.1, 1e-3 * np.ptp(V, axis=0) + 1e-9)      # a slide may be given in metres: measure it by how far it goes
+            room = np.where(turn, 0.1, 1e-4 * np.ptp(V, axis=0) + 1e-9)      # a slide may be given in metres: measure it by how far it goes
             return next((360 * int(d) for d in turns if all(same(int(d), x, v) for x, v in zip(X, V))), None)
         except R2CError:                                                # a formula that has no value over a part of the turn
             return None

@@ -97,7 +97,7 @@ def joints(proj, clip, res):
             while 0 <= js[-1] + d < n and abs(model[js[-1]] - model[here]) < 32 * u:      # small steps, so that teeth are not mixed up
                 j = js[-1] + d
                 while 0 <= j + d < n and abs(model[j + d] - model[js[-1]]) <= 5 * u and (
-                        abs(model[j] - model[js[-1]]) < u or (model[j + d] - model[j]) * (model[j] - model[js[-1]]) >= 0):      # the point where it turns back counts most
+                        abs(model[j] - model[js[-1]]) < 3 * u or (model[j + d] - model[j]) * (model[j] - model[js[-1]]) >= 0):      # the point where it turns back counts most
                     j += d
                 js.append(j)
             js = js[:12]
@@ -134,7 +134,7 @@ def joints(proj, clip, res):
             path = path[:-1] if lost else path                           # the last one before it was lost may be off already
             if path:
                 should, did, k = max(path, key=lambda q: max(abs(q[0]), abs(q[1])))      # the far end: something that goes to and fro is back at the start in the end
-                if max(abs(should), abs(did)) > 6 * u:
+                if max(abs(should), abs(did)) > 6 * u if not lost else max(abs(should), abs(did), abs(did - should)) > 12 * u:      # a piece that breaks off early says little
                     got.append(dict(seam=key, seconds=(k - s["frame"]) / float(clip.fps), model=should, real=did))
         ratio = [g["real"] / g["model"] if abs(g["model"]) > 1e-9 else np.inf for g in got]
         moves = None

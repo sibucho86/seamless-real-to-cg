@@ -218,47 +218,49 @@ class Plan:
             ws = (w[1:] + w[:-1]) / 2
             total, want = float(ws.sum()), float(tail[0] - head[-1])
             way = np.sign(total) or 1.0
+            one_way = bool((ws * way >= 0).all() and np.abs(ws).max() * fps > self.p.unit(x))      # slower than that, it stands still
             m = np.arange(len(ws)) + 0.5
-            bump = ramp(m, 0, 0.3 * len(ws)) * (1 - ramp(m, 0.7 * len(ws), len(ws)))
-            base, tiny = float((np.abs(ws) * bump).sum()), 1e-6 * self.p.unit(x)
+            bumps = [ramp(m, 0, q * len(ws)) * (1 - ramp(m, (1 - q) * len(ws), len(ws))) for q in (0.3, 0.15, 0.05)]      # the speed at both ends is the real one
+            bump, tiny = bumps[0], 1e-6 * self.p.unit(x)
 
             def steps(miss):
-                """The planned steps, changed so that they end at the right place."""
-                if abs(miss) <= base:                                    # in proportion: slow stays slow, and nothing turns back that was not meant to
-                    return ws + np.abs(ws) * bump * (miss / max(base, tiny))
-                if min((np.maximum(q, 0) * bump).sum() for q in (ws, -ws)) > 0.02 * base:      # there and back: less of the one way, more of the other
+                """The planned steps, changed so that they end at the right place; and how much faster that is at most (0.5 = 50 %), or None if little is left of the plan."""
+                for b in bumps:                                          # in proportion: slow stays slow, a stop stays one, and nothing turns back that was not meant to
+                    most = float((np.abs(ws) * b).sum())
+                    if abs(miss) <= most * (1.0 if b is bump else 0.7):
+                        return ws + np.abs(ws) * b * (miss / max(most, tiny)), float(way * miss / max(most, tiny))
+                if min((np.maximum(q, 0) * bump).sum() for q in (ws, -ws)) > 0.02 * (np.abs(ws) * bump).sum():      # there and back: less of the one way, more of the other
                     f = lambda s: ws * np.exp(np.sign(ws) * bump * s)
                     lo, hi, goal = -3.0, 3.0, total + miss
                     if f(lo).sum() <= goal <= f(hi).sum():
                         for _ in range(60):
                             s = (lo + hi) / 2
                             lo, hi = (s, hi) if f(s).sum() < goal else (lo, s)
-                        return f(hi)
-                return ws + miss * bump / bump.sum()                     # the plan does not lead there at all: spread it out
+                        return f(hi), float(np.expm1(abs(hi)))
+                return ws + miss * bump / bump.sum(), None               # the plan does not lead there at all: spread it out
 
             def meet(P):
                 """Cycles to add so that the shaft arrives at the right place, and the steps that do it: as little change of speed as possible, no turning back."""
                 best, k0 = None, int(np.round((total - want) / P)) if P else 0
                 for k in (k0, k0 + 1, k0 - 1, k0 + 2, k0 - 2) if P else (0,):
                     miss = want + k * P - total
-                    new = steps(miss)
-                    back = bool((ws * way >= 0).all() and (new * way < -1e-9).any())
+                    new, change = steps(miss)
+                    back = one_way and bool((new * way < -1e-9).any())
                     if best is None or (back, abs(miss)) < best[0]:
-                        best = (back, abs(miss)), k, miss, new
+                        best = (back, abs(miss)), k, miss, new, change
                 return best[1:]
-            k, miss, new = meet(P)
+            k, miss, new, change = meet(P)
             if same and k and not same(k * P):                           # the same after one step, but not after this many
                 P = full
-                k, miss, new = meet(P)
-            top = [float(np.abs(q).max()) * fps for q in (ws, new)]
-            change = way * miss / base if abs(miss) <= base and base > tiny else top[1] / top[0] - 1 if top[0] > self.p.unit(x) else 0.0      # at most, in the middle; 0.5 = 50 % faster
+                k, miss, new, change = meet(P)
+            top = float(np.abs(new).max()) * fps
             th = np.concatenate([head[:F], head[-1] + np.r_[0, np.cumsum(new)][:-1], tail + k * P])
             self.free[x], self.skip[x] = th[:N], k * P
-            self.motion[x] = dict(first=float(th[0]), last=float(th[-1]), change=change, period=P, speed_in=float(vi * fps), speed_out=float(vo * fps))
+            self.motion[x] = dict(first=float(th[0]), last=float(th[-1]), change=change, top=top, period=P, speed_in=float(vi * fps), speed_out=float(vo * fps))
             value, v, far = (lambda q: self.p.value(x, q)), abs(total) / len(ws) * fps, abs(miss) > 5 * self.p.unit(x)
-            if far and abs(miss) > base * (1.0 if (ws * way >= 0).all() else 0.25):      # another length would not help
+            if far and (change is None or abs(change) > 0.25 and not one_way):      # another length would not help
                 self.notes.append("%s moves by %s between the cuts as planned (cg.speed), but it has to move by %s to meet the real machine again. So it is moved at up to %s per second. "
-                                  "Change cg.speed so that it adds up to %s" % (x, value(total), value(total + miss), value(top[1]), value(total + miss)))
+                                  "Change cg.speed so that it adds up to %s" % (x, value(total), value(total + miss), value(top), value(total + miss)))
             elif far and abs(change) > 0.25:
                 good = sorted({round(N / fps + (want + j * P - total) * way / v, 1) for j in range(k - 4, k + 5)}) if v > 0.5 * self.p.unit(x) else []
                 good = [g for g in good if g * fps > 2 * (F + self.settle) + 4]
@@ -439,8 +441,9 @@ class Plan:
             if self.p.axes.spec[x]["kind"] == "turn" and not m["period"]:
                 say("  %s: turns from %.0f to %.0f deg" % (x, m["first"], m["last"]))
             elif m["period"]:
-                say("  %s: %.2f turns, %.0f -> %.0f deg/s, speed changed by %+.1f %% to end at the right angle (looks the same every %g deg)" % (
-                    x, (m["last"] - m["first"]) / 360, m["speed_in"], m["speed_out"], 100 * m["change"], round(m["period"], 2)))
+                say("  %s: %.2f turns, %.0f -> %.0f deg/s, %s to end at the right angle (looks the same every %g deg)" % (
+                    x, (m["last"] - m["first"]) / 360, m["speed_in"], m["speed_out"],
+                    "up to %.1f deg/s" % m["top"] if m["change"] is None else "speed changed by %+.1f %%" % (100 * m["change"]), round(m["period"], 2)))
             else:
                 say("  %s: slides from %.4g to %.4g" % (x, m["first"], m["last"]))
         say("  whole video: %.2f s" % ((self.a + self.N + self.clip.n - self.b - self.F) / self.fps))
