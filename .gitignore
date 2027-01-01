@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+# projects made while trying things out
+/r2c-demo*/
+/my-demo/
+/work/
+/out/
+*-workspace/

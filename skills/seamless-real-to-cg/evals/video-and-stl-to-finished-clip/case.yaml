@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: video-and-stl-to-finished-clip
+expected_outcome: |
+  A draft video exists that starts with the real footage, changes to CG at the same camera angle, shows the crank, the
+  connecting rod and the piston behind the see-through (or cut, or removed) cover, and ends with the real footage.
+  The inside moves as the real machine does: the rod stays on both pins while the piston slides. The agent has looked
+  at the alignment pictures before rendering. `python score.py PROJECT` measures the alignment and the movement
+  against the true values, which the agent does not get.
+context:
+  scaffold_script: place-files.sh

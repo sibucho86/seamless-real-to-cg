@@ -1,0 +1,14 @@
+{
+  "name": "seamless-real-to-cg",
+  "owner": {
+    "name": "sibucho86"
+  },
+  "description": "実写から3DCGへ切れ目なくつなぐ解説動画のスキル seamless-real-to-cg の配布マーケットプレイス",
+  "plugins": [
+    {
+      "name": "seamless-real-to-cg",
+      "source": "./",
+      "description": "実写の動画を、同じ画角のまま3DCGに切りかえて中の仕組みを見せ、また実写へ戻す"
+    }
+  ]
+}

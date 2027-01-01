@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: only-step-files-what-to-install
+expected_outcome: |
+  The agent checks the computer with doctor and answers with exactly what is missing here and how to install it. It says
+  that a CAD program is needed only because there is only a STEP file, that exporting STL from the user's own CAD
+  program makes it unnecessary, and it installs nothing.
+context:
+  scaffold_script: place-files.sh

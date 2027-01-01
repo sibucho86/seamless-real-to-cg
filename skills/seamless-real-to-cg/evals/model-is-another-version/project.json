@@ -1,0 +1,217 @@
+{
+ "schema": 1,
+ "video": {
+  "file": "pump.mp4"
+ },
+ "up": "z",
+ "parts": {
+  "frame": {
+   "color": "#dedad0",
+   "file": "parts/frame.stl"
+  },
+  "cover": {
+   "color": "#3f8f52",
+   "file": "parts/cover.stl"
+  },
+  "crank": {
+   "color": "#e2ae1e",
+   "axis": "crank",
+   "file": "parts/crank.stl"
+  },
+  "rod": {
+   "color": "#c23f2d",
+   "axis": "rod",
+   "file": "parts/rod.stl"
+  },
+  "piston": {
+   "color": "#2c4c93",
+   "axis": "piston",
+   "file": "parts/piston.stl"
+  }
+ },
+ "axes": {
+  "crank": {
+   "at": [
+    0,
+    0,
+    30.0
+   ],
+   "dir": "-y"
+  },
+  "piston": {
+   "kind": "slide",
+   "dir": "x",
+   "follows": "crank",
+   "expr": "9*cos(crank + 90) + sqrt(900 - (9*sin(crank + 90))**2) - sqrt(819)"
+  },
+  "rod": {
+   "at": [
+    28.61817604250837,
+    0,
+    30.0
+   ],
+   "dir": "-y",
+   "on": "piston",
+   "follows": "crank",
+   "expr": "asin(9/30) - asin(9*sin(crank + 90)/30)"
+  }
+ },
+ "cut": {
+  "in": 1.5,
+  "out": 3.2,
+  "fade": 0.5
+ },
+ "align": {
+  "in": {
+   "points": [
+    [
+     [
+      -34.54,
+      -26.54,
+      5.0
+     ],
+     252,
+     337
+    ],
+    [
+     [
+      70.54,
+      22.54,
+      5.0
+     ],
+     724,
+     375
+    ],
+    [
+     [
+      -24.0,
+      9.0,
+      54.0
+     ],
+     362,
+     139
+    ],
+    [
+     [
+      61.85,
+      12.0,
+      53.85
+     ],
+     676,
+     159
+    ],
+    [
+     [
+      70.54,
+      -26.54,
+      0.0
+     ],
+     625,
+     517
+    ],
+    [
+     [
+      62.0,
+      -9.0,
+      33.4
+     ],
+     634,
+     284
+    ],
+    [
+     [
+      57.5,
+      -13.4,
+      8.5
+     ],
+     595,
+     408
+    ],
+    [
+     [
+      57.5,
+      -13.4,
+      49.5
+     ],
+     600,
+     198
+    ],
+    [
+     [
+      -19.5,
+      -13.4,
+      8.5
+     ],
+     326,
+     328
+    ]
+   ]
+  }
+ },
+ "cg": {
+  "seconds": 9.0,
+  "camera": [
+   {
+    "t": 2.6,
+    "orbit": -14,
+    "zoom": 1.25
+   },
+   {
+    "t": 6.0,
+    "orbit": -6,
+    "lift": 4,
+    "zoom": 1.3
+   }
+  ],
+  "effects": [
+   {
+    "do": "ghost",
+    "part": "cover",
+    "from": 1.5,
+    "to": 7.6
+   },
+   {
+    "do": "tint",
+    "part": "rod",
+    "from": 3.8,
+    "to": 6.2
+   }
+  ],
+  "labels": [
+   {
+    "text": "クランク",
+    "at": [
+     "crank",
+     [
+      0,
+      -3,
+      42
+     ]
+    ],
+    "from": 2.4,
+    "to": 3.8
+   },
+   {
+    "text": "コンロッド",
+    "at": "rod",
+    "from": 3.9,
+    "to": 6.0
+   }
+  ],
+  "captions": [
+   {
+    "text": "ふたの中を見てみます",
+    "from": 1.5,
+    "to": 3.4
+   },
+   {
+    "text": "回る動きが、まっすぐな動きに変わります",
+    "from": 3.8,
+    "to": 6.8
+   }
+  ]
+ },
+ "output": {
+  "name": "pump"
+ }
+}

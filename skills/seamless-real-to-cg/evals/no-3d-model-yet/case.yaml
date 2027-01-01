@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: no-3d-model-yet
+expected_outcome: |
+  There is no 3D model. The agent does not start the video and does not make up shapes. It asks once for the 3D files, says
+  which formats work, that each moving part should be a file of its own in the assembled position, and where such files
+  usually are.
+context:
+  scaffold_script: place-files.sh

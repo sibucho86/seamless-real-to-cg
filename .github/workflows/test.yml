@@ -1,0 +1,69 @@
+# The whole way (doctor, demo, align, preview, build, checks) on the three systems, without a graphics card.
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  oldest:
+    name: oldest Python and packages
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.8"
+      - run: python -m pip install "numpy==1.21.*" "scipy==1.7.*" "Pillow==9.0.*"
+      - run: sudo apt-get update -q && sudo apt-get install -q -y ffmpeg
+      - run: python tests/small.py
+  demo:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.9", blender: "4.5lts/stable" }
+          - { os: ubuntu-latest, python: "3.13", blender: "latest/stable" }
+          - { os: windows-latest, python: "3.12" }
+          - { os: macos-latest, python: "3.13" }
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r skills/seamless-real-to-cg/requirements.txt
+      - name: Programs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -q -y ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+          sudo snap install blender --classic --channel=${{ matrix.blender }}
+      - name: Programs (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install ffmpeg
+          brew install --cask blender
+      - name: Programs (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install -y --no-progress ffmpeg blender
+      - run: python skills/seamless-real-to-cg/scripts/r2c.py doctor --device cpu
+      - run: python tests/small.py
+      - run: python tests/end_to_end.py work --device cpu
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-${{ matrix.os }}-${{ matrix.python }}
+          path: |
+            work/demo/out
+            work/demo/work/*.png
+            work/demo/work/align.json

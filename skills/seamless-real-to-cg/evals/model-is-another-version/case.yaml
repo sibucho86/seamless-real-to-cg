@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: model-is-another-version
+expected_outcome: |
+  The head of the push rod in the 3D files has another shape than the filmed one. align names the part and stops. The agent looks
+  at work/align_parts.png, does not accept the difference on its own, makes no preview that hides it, and asks the user for the
+  file of the filmed version, or whether the part may change its shape at the cuts.
+context:
+  scaffold_script: place-files.sh

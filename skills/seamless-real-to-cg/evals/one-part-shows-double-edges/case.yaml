@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: one-part-shows-double-edges
+expected_outcome: |
+  The cover of the real machine sits a little differently than in the model. The agent sees this in the alignment picture
+  or report, gives the cover (not the base) "loose": true, runs align again, and confirms with numbers and the picture
+  that the outline of the cover now fits.
+context:
+  scaffold_script: place-files.sh
