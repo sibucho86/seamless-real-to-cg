@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 
-from . import ONE_THREAD
+from . import BEFORE
 try:
     import numpy as np
 except ImportError:                                                      # `doctor` has to be able to say so
@@ -227,7 +227,8 @@ def run_blender(script, args, log=None, quiet=False, hint="Read the message abov
     """Run scripts/blender/<script> inside Blender without a window. Lines that start with `R2C ` are shown."""
     cmd = [blender(), "-b", "--factory-startup", "--python-exit-code", "7",
            "-P", os.path.join(SCRIPTS, "blender", script), "--"] + [str(a) for a in args]
-    env = dict({k: v for k, v in os.environ.items() if k not in ONE_THREAD}, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    env = {k: v for k, v in dict(os.environ, **BEFORE).items() if v is not None}
+    env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     lines = []
     for raw in p.stdout:

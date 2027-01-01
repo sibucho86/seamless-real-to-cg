@@ -30,7 +30,7 @@ Contents: [units, pixels, times](#units-pixels-times) · [video](#video) · [par
 |---|---|
 | `file` | the video, relative to the project folder or with the full path. It is only read |
 | `short_side` | largest size to work in and to deliver (short side). Smaller videos are not enlarged. 2160 takes about four times as long as 1080 |
-| `fps` | `null` takes the rate of the video. Phones record a varying one; it is made even here |
+| `fps` | `null` takes the rate of the video. Phones record a varying one; it is made even here. A video with 60 pictures per second needs twice as many CG pictures as one with 30; `30` halves the time |
 | `trim` | `[start, end]`: use only this part. Time 0 is then the start of this part |
 
 `up` (`"z"`, `"y"`, `"-x"` or three numbers) says which way is up in the 3D files. It does not turn them; coordinates stay as they

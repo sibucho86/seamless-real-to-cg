@@ -324,6 +324,9 @@ def main(proj, which=("in", "out", "track")):
     res = read_json(path) if os.path.isfile(path) else {}
     if res.get("stamp") != proj.stamp() or res.get("clip") != clip.info.get("revision"):
         res = {}                                                         # another model or another video: nothing of the old result is of use
+    n = sum(len(p.F) for p in proj.parts)
+    if n > 300000:
+        say("note: the parts have %.1f million triangles together, so this takes some minutes. A coarser export is faster and usually looks the same" % (n / 1e6))
     asked = {key: proj.asked(key) for key in ("in", "out")}
     for key, k in (("in", a + F // 2), ("out", b + F // 2)):
         if key in res and (res[key]["frame"] != k or res[key].get("asked") != asked[key]):      # this cut was moved, or something else is asked of it

@@ -344,6 +344,9 @@ def workers():
             check(1 <= compose.workers(None, mp) <= most, "processes for %s GB" % gb, "%d" % compose.workers(None, mp))
     finally:
         compose.memory_gb = was
+    ask = "import os, sys; sys.path.insert(0, sys.argv[1]); import r2clib; print(os.environ['OPENBLAS_NUM_THREADS'], r2clib.BEFORE['OPENBLAS_NUM_THREADS'])"
+    got = subprocess.run([sys.executable, "-c", ask, SCRIPTS], env=dict(os.environ, OPENBLAS_NUM_THREADS="2"), stdout=subprocess.PIPE).stdout.decode().split()
+    check(got == ["1", "2"], "one thread for the matrix library, whatever the computer is set to", " ".join(got))
 
 
 def main():

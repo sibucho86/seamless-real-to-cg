@@ -19,8 +19,9 @@ system. Fixed parts of different colours should be separate, too.
 | DAE (Collada) | Blender 4. From version 5.0 on Blender cannot read it any more; ask for GLB, OBJ or STL instead |
 | STEP, IGES | a CAD program, see below |
 
-An STL that was made for printing is fine; its resolution is normally more than enough. Small parts that cannot be seen in the video can stay away.
-But what can be seen and is missing in the model vanishes at the cut.
+An STL that was made for printing is fine; its resolution is normally more than enough. Very fine files only cost time: `align` took half a minute with
+3,000 triangles and four minutes with 860,000, and found the same. Small parts that cannot be seen in the video can stay away. But what can be seen
+and is missing in the model vanishes at the cut.
 
 **Check the size** in the table of `r2c.py parts`. Any unit will do, as long as it is the same for all files. If one file is in inches or metres,
 give it a `"place": {"scale": 25.4}` or `1000`.
