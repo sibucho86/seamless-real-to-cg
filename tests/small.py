@@ -295,8 +295,15 @@ def overwriting(folder, two):
     for a, text in ((("--angle", "output=3"), "an axis that follows another one"), (("--only", "gera"), "a part that does not exist")):
         code, out = r2c("parts", "-p", base, *a)
         check(code == 2 and "ERROR:" in out, "`parts` refuses %s" % text)
-    code, out = r2c("parts", "-p", base, "--hide", "cover", "--angle", "crank=0,40,90")
-    check(code == 0 and os.path.isfile(os.path.join(base, "work", "parts.png")), "`parts` draws several positions")
+    sheet, seen = os.path.join(base, "work", "parts.png"), []
+    for a, text in ((["crank=0,40,-90"], "several positions"), (["crank=0", "40", "-90"], "them in pieces, as a PowerShell function hands them over"), (["crank=0 40 -90"], "them in one piece with spaces")):
+        code, out = r2c("parts", "-p", base, "--hide", "cover", "--angle", *a)
+        with open(sheet, "rb") as f:
+            seen.append(f.read())
+        check(code == 0 and seen[-1] == seen[0], "`parts` draws %s" % text)
+    for a in (["40"], ["crank="], ["crank=x"]):
+        code, out = r2c("parts", "-p", base, "--angle", *a)
+        check(code == 2 and "ERROR:" in out, "`parts` refuses --angle %s" % a[0])
 
 
 def workers():

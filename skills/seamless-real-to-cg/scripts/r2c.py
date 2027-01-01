@@ -150,14 +150,19 @@ def cmd_parts(a):
     from r2clib import pictures
     from r2clib.project import Project
     from r2clib.util import R2CError
-    ang = {}
-    for s in a.angle or []:
+    ang, name = {}, None
+    for w in sum(a.angle or [], []):                                        # a PowerShell function hands over crank=0,40,90 in three pieces
+        if "=" in w:
+            name, w = w.split("=", 1)
+            ang[name] = []
         try:
-            ang[s.split("=", 1)[0]] = [float(x) for x in s.split("=", 1)[1].split(",")]
-        except (IndexError, ValueError):
-            raise R2CError("--angle needs NAME=NUMBER or NAME=NUMBER,NUMBER,…, not %r" % s)
-        if len(ang[s.split("=", 1)[0]]) > 24:
-            raise R2CError("--angle: up to 24 positions fit on one picture.")
+            ang[name] += [float(x) for x in w.replace(",", " ").split()]
+        except (KeyError, ValueError):
+            raise R2CError("--angle needs NAME=NUMBER or NAME=NUMBER,NUMBER,…, not %r" % w)
+    if not all(ang.values()):
+        raise R2CError("--angle needs NAME=NUMBER or NAME=NUMBER,NUMBER,…; there is no number after %s=." % [k for k in ang if not ang[k]][0])
+    if any(len(v) > 24 for v in ang.values()):
+        raise R2CError("--angle: up to 24 positions fit on one picture.")
     p = Project(a.project)
     for k in ang:
         if k not in p.axes.free:
@@ -312,7 +317,7 @@ def main():
     q.add_argument("--pick", type=float, nargs="*", metavar="X Y", help="with --view, for shapes without corners: the places on the model at these pixels of the picture; without numbers: rulers")
     q.add_argument("--names", action="store_true", help="with --view: write the part names on the picture instead of numbered points")
     q.add_argument("--hide", nargs="+", help="leave these parts out, for instance a cover that hides the mechanism")
-    q.add_argument("--angle", action="append", metavar="AXIS=VALUE[,VALUE…]", help="move a free axis (degrees, or a length for a slide); several values give several pictures side by side")
+    q.add_argument("--angle", action="append", nargs="+", metavar="AXIS=VALUE[,VALUE…]", help="move a free axis (degrees, or a length for a slide); several values give several pictures side by side")
     q = add("align", cmd_align, "find the real camera and the joint angles at both cuts, then follow them")
     q.add_argument("what", nargs="?", default="all", choices=["all", "in", "out", "track"])
     q = add("preview", cmd_preview, "the whole video in small, in about a minute, without Blender")
