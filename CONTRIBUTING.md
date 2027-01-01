@@ -6,7 +6,7 @@ Python 3.8 or newer with numpy, scipy and Pillow; the second one also needs ffmp
 
 ```bash
 python tests/small.py                       # formulas, files, messages: 10 seconds
-python tests/end_to_end.py NEW_FOLDER       # the practice video from start to finish: 3 minutes with a graphics card, 10-20 without
+python tests/end_to_end.py NEW_FOLDER       # the practice video from start to finish: about 5 minutes with a graphics card, 10-20 without
 python tests/points.py --count 6            # how wrong may the points be that somebody picks? a few minutes
 ```
 
