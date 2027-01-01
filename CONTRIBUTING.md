@@ -2,7 +2,8 @@
 
 ## Tests
 
-Python 3.8 or newer with numpy, scipy and Pillow; the second one also needs ffmpeg and Blender.
+Python 3.8 or newer with numpy, scipy and Pillow; the second one also needs ffmpeg and Blender. The first one leaves out the reading of frames if there is no
+ffmpeg.
 
 ```bash
 python tests/small.py                       # formulas, files, messages: 10 seconds
@@ -10,7 +11,10 @@ python tests/end_to_end.py NEW_FOLDER       # the practice video from start to f
 python tests/points.py --count 6            # how wrong may the points be that somebody picks? a few minutes
 ```
 
-GitHub runs the first two on Windows, macOS and Ubuntu (`.github/workflows/test.yml`).
+GitHub runs the first two on Windows, macOS and Ubuntu (`.github/workflows/test.yml`), with small pictures and without a graphics card. Once more the first
+one runs there with the oldest packages that are allowed.
+
+Raise `version` in `.claude-plugin/plugin.json` when the programs change: people who installed the plugin get the change only then.
 
 ## Tasks for an agent
 

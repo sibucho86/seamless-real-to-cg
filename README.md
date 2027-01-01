@@ -114,17 +114,19 @@ python skills/seamless-real-to-cg/scripts/r2c.py build --draft -p my-demo
 
 付属の練習用の素材で、最初から最後まで動かして確かめました。
 
-| 項目 | 確かめたもの |
-|---|---|
-| OS | Windows 11 |
-| Python | 3.8、3.12、3.13 |
-| Blender | 4.1.1 |
-| ffmpeg | 7.1.1 |
-| 描画 | NVIDIA RTX 4070 と CPU |
+| OS | Python | Blender | ffmpeg | 描画 |
+|---|---|---|---|---|
+| Windows 11 | 3.8、3.12、3.13 | 4.1.1 | 7.1.1 | NVIDIA RTX 4070 と CPU |
+| Windows（自動試験） | 3.12 | 5.3.0 | 9.1 | CPU |
+| macOS、Apple シリコン（自動試験） | 3.13 | 5.3.1 | 9.1 | CPU |
+| Ubuntu 24.04（自動試験） | 3.9 | 4.5.18 LTS | 6.1.1 | CPU |
+| Ubuntu 24.04（自動試験） | 3.13 | 5.3.1 | 6.1.1 | CPU |
+
+自動試験はプログラムを変えるたびに GitHub で動かしています。練習用の素材から、小さい画面の動画を最後まで作ります。
 
 スマートフォンを手に持って撮った HDR 動画（1920×1080、30 fps）と、部品が31個ある 3D プリントの減速機でも、仕上げの画質で動画を作りました。
 
-macOS、Linux、Blender 5 は手もとでは確かめていません。動いたとき、動かなかったときは教えてください。
+GPU での描画を確かめたのは、Windows の NVIDIA だけです。Mac の GPU や AMD、Intel の GPU で動いたとき、動かなかったときは教えてください。
 
 うまく動かないときは、`doctor` の出力と表示されたエラーを添えて [Issues](https://github.com/sibucho86/seamless-real-to-cg/issues) で知らせてください。Issues は誰でも読めます。出力やエラーにフォルダの名前や自分の名前が入っていたら、消してから貼ってください。
 

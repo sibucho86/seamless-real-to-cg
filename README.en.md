@@ -115,17 +115,19 @@ The video is in `my-demo/out/`. For your own videos, see [SKILL.md](skills/seaml
 
 The practice material was run from start to finish with:
 
-| | |
-|---|---|
-| system | Windows 11 |
-| Python | 3.8, 3.12, 3.13 |
-| Blender | 4.1.1 |
-| ffmpeg | 7.1.1 |
-| rendering | NVIDIA RTX 4070, and CPU |
+| system | Python | Blender | ffmpeg | rendering |
+|---|---|---|---|---|
+| Windows 11 | 3.8, 3.12, 3.13 | 4.1.1 | 7.1.1 | NVIDIA RTX 4070, and CPU |
+| Windows (automatic test) | 3.12 | 5.3.0 | 9.1 | CPU |
+| macOS on Apple silicon (automatic test) | 3.13 | 5.3.1 | 9.1 | CPU |
+| Ubuntu 24.04 (automatic test) | 3.9 | 4.5.18 LTS | 6.1.1 | CPU |
+| Ubuntu 24.04 (automatic test) | 3.13 | 5.3.1 | 6.1.1 | CPU |
+
+The automatic tests run on GitHub after every change to the programs. They make the whole video from the practice material, in a small size.
 
 It was also used on a real HDR phone video, held in the hand (1920×1080, 30 fps), of a 3D printed gear unit with 31 parts, in final quality.
 
-I have no macOS, Linux or Blender 5 here to try it on. Reports are welcome, whether it works or not.
+Rendering with a graphics card was only tried with NVIDIA on Windows. Reports about the GPU of a Mac, or about AMD and Intel, are welcome, whether it works or not.
 
 If something does not work, please open an [issue](https://github.com/sibucho86/seamless-real-to-cg/issues) with the output of `doctor` and the error message.
 Issues are public: take your name and folder names out of both first.

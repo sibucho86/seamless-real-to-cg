@@ -1,7 +1,7 @@
 {
   "name": "seamless-real-to-cg",
   "displayName": "Seamless Real to CG",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "実写の動画を、同じ画角のまま切れ目なく3DCGに切りかえて中の仕組みを見せ、また実写へ戻す動画を作るスキル / Turn real footage of a machine into CG at the same camera angle with no visible cut, explain the inside, and come back",
   "author": {
     "name": "sibucho86"

@@ -146,7 +146,7 @@ class Clip:
     def _pipe(self, k0, n, size=None):
         w, h = size or (self.w, self.h)
         num, den = self.fps.numerator, self.fps.denominator
-        # the frames get new times, one after the other: otherwise ffmpeg 9 gives the first one twice, and all that follow are one frame late
+        # the frames get new times, one after the other: without this, those after the first came one frame late from ffmpeg 9.1 (Windows and macOS)
         vf = "setpts=N*%d/(%d*TB),scale=%d:%d:in_color_matrix=%s:in_range=%s:out_range=pc:flags=%s+accurate_rnd+full_chroma_int,format=rgb48le" % (
             den, num, w, h, self.info["yuv_matrix"], self.info["yuv_range"], "area" if size else "bicubic")
         t = max(0.0, (k0 - 0.5) / float(self.fps))
