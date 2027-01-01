@@ -40,6 +40,9 @@ brew install python ffmpeg
 brew install --cask blender
 ```
 
+If a Mac prints `RuntimeWarning: divide by zero encountered in matmul`, its numpy is too old for the processor (reported for M4 with numpy before 2.3.4:
+[28687](https://github.com/numpy/numpy/issues/28687), [29820](https://github.com/numpy/numpy/issues/29820)). Take Python 3.11 or newer and run `python3 -m pip install -U numpy`.
+
 **Ubuntu, Debian**
 
 ```bash
