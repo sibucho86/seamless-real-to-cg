@@ -347,13 +347,22 @@ def find_font(path=None):
 _FONTS = {}
 
 
+def _heavy(f):
+    """A variable font (Noto Sans JP from Google Fonts, for example) starts with its thinnest letters. Labels need bold ones."""
+    try:
+        f.set_variation_by_axes([min(a["maximum"], max(a["minimum"], 700)) if "weight" in str(a["name"]).lower() else a["default"] for a in f.get_variation_axes()])
+    except (OSError, AttributeError, NotImplementedError):                  # a font with one weight only, or a FreeType that cannot change it
+        pass
+    return f
+
+
 def font(size, path=None):
     from PIL import ImageFont
     key = (round(size), path)
     if key not in _FONTS:
         f = find_font(path)
         try:
-            _FONTS[key] = ImageFont.truetype(f, max(6, round(size))) if f else ImageFont.load_default(max(6, round(size)))
+            _FONTS[key] = _heavy(ImageFont.truetype(f, max(6, round(size))) if f else ImageFont.load_default(max(6, round(size))))
         except TypeError:                                                   # before Pillow 10.1 its own font had only one size
             _FONTS[key] = ImageFont.load_default()
     return _FONTS[key]

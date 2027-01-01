@@ -317,6 +317,9 @@ def fonts():
         got = [os.path.basename(f) for f in found]
         check(got == ["NotoSansCJK-Bold.ttc", "NotoSansCJK-Regular.ttc", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf"], "fonts in other folders", "%s" % got)
         check(not any(map(util._readable, found)) and "cannot be read" in (error(lambda: util.find_font(found[0])) or ""), "a damaged font file is not used")
+    kind = types.SimpleNamespace(get_variation_axes=lambda: [dict(minimum=100, default=100, maximum=900, name=b"Weight"), dict(minimum=75, default=100, maximum=125, name=b"Width")])
+    kind.set_variation_by_axes = lambda v: setattr(kind, "got", v)
+    check(util._heavy(kind).got == [700, 100] and util._heavy(None) is None, "a font with many weights is used in bold")
     was, kept = util.find_font, dict(util._FONTS)
     try:
         util.find_font = lambda path=None: None
