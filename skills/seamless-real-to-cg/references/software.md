@@ -48,7 +48,8 @@ sudo snap install blender --classic --channel=4.5lts/stable
 ```
 
 If Blender stops with "error while loading shared libraries: libXi.so.6" or the like, this is a Linux without a desktop (a server, a container). It lacks a few
-libraries then: `sudo apt install libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1`.
+libraries then: `sudo apt install libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1`. For labels in Japanese, Chinese or Korean it also
+needs a font with these letters: `sudo apt install fonts-noto-cjk`.
 
 **Fedora**: the `ffmpeg-free` of the distribution has no H.264 encoder (libx264). Take ffmpeg from [RPM Fusion](https://rpmfusion.org/).
 

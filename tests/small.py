@@ -306,6 +306,36 @@ def overwriting(folder, two):
         check(code == 2 and "ERROR:" in out, "`parts` refuses --angle %s" % a[0])
 
 
+def fonts():
+    from PIL import ImageFont
+    with tempfile.TemporaryDirectory() as d:
+        names = ["NotoColorEmoji.ttf", "NotoSansMonoCJKjp-Bold.otf", "DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSansMono-Bold.ttf", "NotoSerifCJK-Bold.ttc", "NotoSansCJK-Regular.ttc", "NotoSansCJK-Bold.ttc"]
+        for i, n in enumerate(names):
+            os.makedirs(os.path.join(d, str(i % 3)), exist_ok=True)
+            open(os.path.join(d, str(i % 3), n), "w").close()
+        got = []
+        for _ in range(4):
+            f = util._font_elsewhere([d, os.path.join(d, "nothing here")])
+            got.append(f and os.path.basename(f))
+            if f:
+                os.remove(f)
+        check(got == ["NotoSansCJK-Bold.ttc", "NotoSansCJK-Regular.ttc", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf"], "fonts in other folders", "%s" % got)
+        check(util._font_elsewhere([d]) is None, "no font for letters")
+    was, kept = util.find_font, dict(util._FONTS)
+    try:
+        util.find_font = lambda path=None: None
+        util._FONTS.clear()
+        big = util.font(40)
+        if isinstance(big, ImageFont.FreeTypeFont):
+            check(big.size == 40 and error(util.check_font) is None, "without a font of the system the one of Pillow is used")
+        else:
+            check(error(util.check_font) is not None, "without any font the message says so")
+    finally:
+        util.find_font = was
+        util._FONTS.clear()
+        util._FONTS.update(kept)
+
+
 def workers():
     was = compose.memory_gb
     try:
@@ -329,6 +359,7 @@ def main():
         settings(os.path.join(folder, "demo"))
         model(folder)
         overwriting(folder, files(folder))
+        fonts()
         workers()
     finally:
         shutil.rmtree(folder, ignore_errors=True)

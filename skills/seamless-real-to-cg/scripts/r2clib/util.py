@@ -302,6 +302,22 @@ FONT_FILES = {
 }
 
 
+USUAL_FONTS = ("cjk", "sansjp", "gothic", "takao", "mplus", "dejavusans", "liberationsans", "notosans-", "opensans", "roboto", "ubuntu", "freesans", "lato")
+
+
+def _font_elsewhere(bases=("/usr/share/fonts", "/usr/local/share/fonts", "~/.local/share/fonts", "~/.fonts")):
+    """Every Linux has its fonts in other folders. One with Japanese letters if there is one, bold rather than regular."""
+    found = []
+    for base in bases:
+        for d, _, files in os.walk(os.path.expanduser(base)):
+            for f in files:
+                n = f.lower().replace(" ", "")
+                kind = [i for i, w in enumerate(USUAL_FONTS) if w in n]
+                if kind and n.endswith((".ttf", ".ttc", ".otf")) and not any(w in n for w in ("mono", "serif", "italic", "oblique", "condensed", "light", "thin")):
+                    found.append((kind[0], "bold" not in n, f, os.path.join(d, f)))
+    return min(found)[3] if found else None
+
+
 def find_font(path=None):
     """A bold font that can draw the labels. Japanese fonts come first because they also hold Latin letters."""
     if path:
@@ -313,7 +329,7 @@ def find_font(path=None):
         cand = [os.path.join(base, f) for f in FONT_FILES["nt"]]
     else:
         cand = FONT_FILES["darwin" if sys.platform == "darwin" else "posix"]
-    return _first(cand)
+    return _first(cand) or (_font_elsewhere() if os.name != "nt" else None)
 
 
 _FONTS = {}
@@ -324,8 +340,19 @@ def font(size, path=None):
     key = (round(size), path)
     if key not in _FONTS:
         f = find_font(path)
-        _FONTS[key] = ImageFont.truetype(f, max(6, round(size))) if f else ImageFont.load_default()
+        try:
+            _FONTS[key] = ImageFont.truetype(f, max(6, round(size))) if f else ImageFont.load_default(max(6, round(size)))
+        except TypeError:                                                   # before Pillow 10.1 its own font had only one size
+            _FONTS[key] = ImageFont.load_default()
     return _FONTS[key]
+
+
+def check_font(path=None):
+    """For labels and captions: their letters are measured, and that needs a real font. To be called before the long render."""
+    from PIL import ImageFont
+    if not isinstance(font(20, path), ImageFont.FreeTypeFont):
+        raise R2CError("There is no font to write the labels and captions with.",
+                       "Set `text.font` in project.json to a font file, or install one (Ubuntu: sudo apt-get install fonts-noto-cjk).")
 
 
 def polygon_mask(polys, w, h):

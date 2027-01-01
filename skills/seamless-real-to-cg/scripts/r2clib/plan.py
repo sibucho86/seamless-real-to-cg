@@ -16,7 +16,7 @@ from .align import resolve_point, seam_frames
 from .color import hex_lin
 from .project import EFFECTS, direction
 from .raster import Camera, draw, quat, rot_vec
-from .util import R2CError, key_curve, ramp, read_json, say, write_json
+from .util import R2CError, check_font, key_curve, ramp, read_json, say, write_json
 
 
 def _slerp(a, b, u):
@@ -412,6 +412,8 @@ class Plan:
                     raise R2CError("project.json: every entry of cg.%s needs `from` and `to`." % kind)
                 u = np.minimum(ramp(self.t, e["from"], e["from"] + 0.3), 1 - ramp(self.t, e["to"] - 0.3, e["to"]))
                 out.append(dict(e, u=u))
+        if self.labels or self.captions:
+            check_font(self.p.c["text"]["font"])
         for e in self.labels:
             if isinstance(e["at"], str) and "#" in e["at"]:
                 e["i"], e["X"] = self.p.part_index(e["at"].rsplit("#", 1)[0]), resolve_point(self.p, e["at"])
