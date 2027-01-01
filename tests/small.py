@@ -301,9 +301,9 @@ def overwriting(folder, two):
         with open(sheet, "rb") as f:
             seen.append(f.read())
         check(code == 0 and seen[-1] == seen[0], "`parts` draws %s" % text)
-    for a in (["40"], ["crank="], ["crank=x"]):
+    for a in (["40"], ["crank="], ["crank=x"], ["crank=0,,30"], ["crank=0", "--angle", "40"]):
         code, out = r2c("parts", "-p", base, "--angle", *a)
-        check(code == 2 and "ERROR:" in out, "`parts` refuses --angle %s" % a[0])
+        check(code == 2 and "ERROR:" in out, "`parts` refuses --angle %s" % " ".join(a))
 
 
 def fonts():
@@ -313,14 +313,10 @@ def fonts():
         for i, n in enumerate(names):
             os.makedirs(os.path.join(d, str(i % 3)), exist_ok=True)
             open(os.path.join(d, str(i % 3), n), "w").close()
-        got = []
-        for _ in range(4):
-            f = util._font_elsewhere([d, os.path.join(d, "nothing here")])
-            got.append(f and os.path.basename(f))
-            if f:
-                os.remove(f)
+        found = util._font_elsewhere([d, os.path.join(d, "nothing here")])
+        got = [os.path.basename(f) for f in found]
         check(got == ["NotoSansCJK-Bold.ttc", "NotoSansCJK-Regular.ttc", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf"], "fonts in other folders", "%s" % got)
-        check(util._font_elsewhere([d]) is None, "no font for letters")
+        check(not any(map(util._readable, found)) and "cannot be read" in (error(lambda: util.find_font(found[0])) or ""), "a damaged font file is not used")
     was, kept = util.find_font, dict(util._FONTS)
     try:
         util.find_font = lambda path=None: None

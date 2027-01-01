@@ -412,7 +412,7 @@ class Plan:
                     raise R2CError("project.json: every entry of cg.%s needs `from` and `to`." % kind)
                 u = np.minimum(ramp(self.t, e["from"], e["from"] + 0.3), 1 - ramp(self.t, e["to"] - 0.3, e["to"]))
                 out.append(dict(e, u=u))
-        if self.labels or self.captions:
+        if any(np.any(e["u"] > 0.003) for e in self.labels + self.captions):
             check_font(self.p.c["text"]["font"])
         for e in self.labels:
             if isinstance(e["at"], str) and "#" in e["at"]:

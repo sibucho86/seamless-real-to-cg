@@ -223,13 +223,16 @@ def find_cad():
     return out
 
 
+def environment():
+    """The environment for the programs we start: how it was before r2clib changed it."""
+    return {k: v for k, v in dict(os.environ, **BEFORE).items() if v is not None}
+
+
 def run_blender(script, args, log=None, quiet=False, hint="Read the message above."):
     """Run scripts/blender/<script> inside Blender without a window. Lines that start with `R2C ` are shown."""
     cmd = [blender(), "-b", "--factory-startup", "--python-exit-code", "7",
            "-P", os.path.join(SCRIPTS, "blender", script), "--"] + [str(a) for a in args]
-    env = {k: v for k, v in dict(os.environ, **BEFORE).items() if v is not None}
-    env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(environment(), PYTHONIOENCODING="utf-8", PYTHONUTF8="1"))
     lines = []
     for raw in p.stdout:
         line = raw.decode("utf-8", "replace").rstrip()
@@ -307,7 +310,7 @@ USUAL_FONTS = ("cjk", "sansjp", "gothic", "takao", "mplus", "dejavusans", "liber
 
 
 def _font_elsewhere(bases=("/usr/share/fonts", "/usr/local/share/fonts", "~/.local/share/fonts", "~/.fonts")):
-    """Every Linux has its fonts in other folders. One with Japanese letters if there is one, bold rather than regular."""
+    """Every Linux has its fonts in other folders. All that can serve, the best first: with Japanese letters, bold rather than regular."""
     found = []
     for base in bases:
         for d, _, files in os.walk(os.path.expanduser(base)):
@@ -316,21 +319,29 @@ def _font_elsewhere(bases=("/usr/share/fonts", "/usr/local/share/fonts", "~/.loc
                 kind = [i for i, w in enumerate(USUAL_FONTS) if w in n]
                 if kind and n.endswith((".ttf", ".ttc", ".otf")) and not any(w in n for w in ("mono", "serif", "italic", "oblique", "condensed", "light", "thin")):
                     found.append((kind[0], "bold" not in n, f, os.path.join(d, f)))
-    return min(found)[3] if found else None
+    return [q[3] for q in sorted(found)]
+
+
+def _readable(path):
+    from PIL import ImageFont
+    try:
+        return os.path.isfile(path) and bool(ImageFont.truetype(path, 20))
+    except OSError:                                                         # damaged, or a kind of font Pillow does not know
+        return False
 
 
 def find_font(path=None):
     """A bold font that can draw the labels. Japanese fonts come first because they also hold Latin letters."""
     if path:
-        if os.path.isfile(path):
+        if _readable(path):
             return path
-        raise R2CError("The font file was not found: %s" % path)
+        raise R2CError("The font file %s: %s" % ("cannot be read" if os.path.isfile(path) else "was not found", path))
     if os.name == "nt":
         base = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
         cand = [os.path.join(base, f) for f in FONT_FILES["nt"]]
     else:
         cand = FONT_FILES["darwin" if sys.platform == "darwin" else "posix"]
-    return _first(cand) or (_font_elsewhere() if os.name != "nt" else None)
+    return next(filter(_readable, cand), None) or (next(filter(_readable, _font_elsewhere()), None) if os.name != "nt" else None)
 
 
 _FONTS = {}

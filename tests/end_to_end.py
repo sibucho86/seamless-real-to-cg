@@ -34,7 +34,7 @@ def check(good, text):
 def r2c(*args, code=0):
     print("\n$ r2c.py " + " ".join(args), flush=True)
     t = time.time()
-    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "r2c.py")] + list(args))
+    r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "r2c.py")] + list(args), env=util.environment())
     check(r.returncode == code, "r2c.py %s ends with %d (%.0f s)" % (args[0], r.returncode, time.time() - t))
     if r.returncode != code:
         sys.exit("stopped")

@@ -6,6 +6,7 @@ Every command prints what it did, and ends with a line `NEXT: …`. Start with `
 import argparse
 import glob
 import os
+import re
 import shutil
 import sys
 import time
@@ -150,15 +151,18 @@ def cmd_parts(a):
     from r2clib import pictures
     from r2clib.project import Project
     from r2clib.util import R2CError
-    ang, name = {}, None
-    for w in sum(a.angle or [], []):                                        # a PowerShell function hands over crank=0,40,90 in three pieces
-        if "=" in w:
-            name, w = w.split("=", 1)
-            ang[name] = []
-        try:
-            ang[name] += [float(x) for x in w.replace(",", " ").split()]
-        except (KeyError, ValueError):
-            raise R2CError("--angle needs NAME=NUMBER or NAME=NUMBER,NUMBER,…, not %r" % w)
+    ang = {}
+    for group in a.angle or []:
+        name = None
+        for w in group:                                                     # a PowerShell function hands over crank=0,40,90 in three pieces
+            if "=" in w:
+                name, w = w.split("=", 1)
+                ang[name] = []
+            w = w.strip(", ")
+            try:
+                ang[name] += [float(x) for x in re.split(r"\s*,\s*|\s+", w)] if w else []
+            except (KeyError, ValueError):
+                raise R2CError("--angle needs NAME=NUMBER or NAME=NUMBER,NUMBER,…, not %r" % w)
     if not all(ang.values()):
         raise R2CError("--angle needs NAME=NUMBER or NAME=NUMBER,NUMBER,…; there is no number after %s=." % [k for k in ang if not ang[k]][0])
     if any(len(v) > 24 for v in ang.values()):

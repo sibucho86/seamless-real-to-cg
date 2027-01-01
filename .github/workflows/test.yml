@@ -28,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: "3.9", blender: "4.5lts/stable" }
-          - { os: ubuntu-latest, python: "3.13", blender: "latest/stable" }
+          - { os: ubuntu-24.04, python: "3.9", blender: "4.5lts/stable" }
+          - { os: ubuntu-24.04, python: "3.13", blender: "latest/stable" }
           - { os: windows-latest, python: "3.12" }
           - { os: macos-latest, python: "3.13" }
     name: ${{ matrix.os }}, Python ${{ matrix.python }}
