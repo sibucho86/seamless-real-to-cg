@@ -135,7 +135,7 @@ def _finish(proj, movie, items, pl, fps):
             say("         -> " + q["advice"])
     say("  to look at both cuts frame by frame, in full size:")
     for key, j in (("in", pl.a), ("out", pl.a + pl.N - pl.F)):
-        say("    %s -y -ss %.3f -i %s -frames:v %d %s" % (typed(ffmpeg(), "ffmpeg"), max(0, j - 3) / fps, quoted(movie), pl.F + 6, quoted(os.path.join(proj.work, "cut_%s_%%02d.png" % key))))
+        say("    %s -y -ss %.3f -i %s -vf setpts=N/FRAME_RATE/TB -frames:v %d %s" % (typed(ffmpeg(), "ffmpeg"), max(0.0, j - 3.5) / fps, quoted(movie), pl.F + 6, quoted(os.path.join(proj.work, "cut_%s_%%02d.png" % key))))
     bad = [q for q in items if q["status"] == "fail"]
     next_step("open out/check.png and watch %s. %s" % (os.path.relpath(movie, proj.dir).replace("\\", "/"), "These points failed: " + ", ".join(q["name"] for q in bad) if bad else "If both look right, the video is finished."))
     return 1 if bad else 0

@@ -325,7 +325,7 @@ def _font_elsewhere(bases=("/usr/share/fonts", "/usr/local/share/fonts", "~/.loc
 def _readable(path):
     from PIL import ImageFont
     try:
-        return os.path.isfile(path) and bool(ImageFont.truetype(path, 20))
+        return os.path.isfile(path) and ImageFont.truetype(path, 20).path == path      # instead of a damaged file Pillow takes one of the same name from the system
     except OSError:                                                         # damaged, or a kind of font Pillow does not know
         return False
 

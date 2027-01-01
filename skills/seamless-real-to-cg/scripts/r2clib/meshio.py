@@ -302,7 +302,11 @@ def split(V, F):
 
 def round_outline(V, dirs):
     """Gears, wheels and knobs have a round outline: dict(dir, at, r) of the line through its middle, or None."""
-    from scipy.spatial import ConvexHull, QhullError
+    from scipy.spatial import ConvexHull
+    try:
+        from scipy.spatial import QhullError
+    except ImportError:                                                 # scipy 1.7
+        from scipy.spatial.qhull import QhullError
     best = None
     for d in dirs:
         x = np.cross(d, [0, 0, 1.0]) if abs(d[2]) < 0.9 else np.cross(d, [1.0, 0, 0])

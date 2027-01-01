@@ -15,7 +15,7 @@ import zipfile
 SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "seamless-real-to-cg", "scripts")
 sys.path.insert(0, SCRIPTS)
 import r2clib  # noqa: E402,F401 - before numpy
-from r2clib import compose, demo, differ, doctor, fit, meshio, plan, project, util  # noqa: E402
+from r2clib import compose, demo, differ, doctor, fit, footage, meshio, plan, project, util  # noqa: E402
 from r2clib.util import R2CError  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -306,6 +306,29 @@ def overwriting(folder, two):
         check(code == 2 and "ERROR:" in out, "`parts` refuses --angle %s" % " ".join(a))
 
 
+def frames(folder):
+    """Every frame must be the one that was asked for, wherever reading begins. Each picture of these videos is as bright as its number says."""
+    if not util.find_ffmpeg("ffmpeg") or not util.find_ffmpeg("ffprobe"):
+        print("  (without ffmpeg the reading of frames cannot be checked)")
+        return
+    w, h, n = 64, 48, 70
+    grey = b"".join(bytes([20 + 3 * k]) * (w * h) + bytes([128]) * (w * h // 2) for k in range(n))
+    number = lambda x: int(round((float(x.mean()) / 65535 * 219 - 4) / 3))
+    for fps in ("24", "30000/1001", "60"):
+        src, work = (os.path.join(folder, "numbers_%s%s" % (fps.split("/")[0], x)) for x in (".mp4", ""))
+        subprocess.run([util.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", "%dx%d" % (w, h), "-r", fps, "-i", "-", "-c:v", "libx264", "-crf", "8", src], input=grey, check=True)
+        footage.ingest(src, work)
+        clip = footage.Clip(work)
+        wrong = [] if clip.n == n else ["%d frames" % clip.n]
+        for k in (0, 1, 2, 23, 40, 66):
+            got = [number(x) for x in clip.stream(k, k + 6)]
+            if got != list(range(k, min(k + 6, n))):
+                wrong.append("from %d: %s" % (k, got))
+        one = (10, 11, 12, 13, 12, 50, 51, 9)
+        got = tuple(number(clip.raw(k)) for k in one)
+        check(not wrong and got == one, "frames of a video with %s per second are the ones that were asked for" % fps, "; ".join(wrong) or ("" if got == one else str(got)))
+
+
 def fonts():
     from PIL import ImageFont
     with tempfile.TemporaryDirectory() as d:
@@ -361,6 +384,7 @@ def main():
         settings(os.path.join(folder, "demo"))
         model(folder)
         overwriting(folder, files(folder))
+        frames(folder)
         fonts()
         workers()
     finally:

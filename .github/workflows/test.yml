@@ -59,6 +59,7 @@ jobs:
       - run: python skills/seamless-real-to-cg/scripts/r2c.py doctor --device cpu
       - run: python tests/small.py
       - run: python tests/end_to_end.py work --device cpu --size 0.25 --samples 4      # small pictures, because these computers have few cores
+        if: ${{ !cancelled() }}                                                        # also when a quick check failed: both together show more
       - uses: actions/upload-artifact@v7
         if: always()
         with:

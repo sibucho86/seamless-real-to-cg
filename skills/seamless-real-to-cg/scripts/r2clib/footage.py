@@ -145,11 +145,13 @@ class Clip:
 
     def _pipe(self, k0, n, size=None):
         w, h = size or (self.w, self.h)
-        vf = "scale=%d:%d:in_color_matrix=%s:in_range=%s:out_range=pc:flags=%s+accurate_rnd+full_chroma_int,format=rgb48le" % (
-            w, h, self.info["yuv_matrix"], self.info["yuv_range"], "area" if size else "bicubic")
+        num, den = self.fps.numerator, self.fps.denominator
+        # the frames get new times, one after the other: otherwise ffmpeg 9 gives the first one twice, and all that follow are one frame late
+        vf = "setpts=N*%d/(%d*TB),scale=%d:%d:in_color_matrix=%s:in_range=%s:out_range=pc:flags=%s+accurate_rnd+full_chroma_int,format=rgb48le" % (
+            den, num, w, h, self.info["yuv_matrix"], self.info["yuv_range"], "area" if size else "bicubic")
         t = max(0.0, (k0 - 0.5) / float(self.fps))
         return subprocess.Popen([ffmpeg(), "-v", "error", "-ss", "%.6f" % t, "-i", self.path, "-frames:v", str(n), "-vf", vf,
-                                 "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=w * h * 6)
+                                 "-r", "%d/%d" % (num, den), "-f", "rawvideo", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=w * h * 6)
 
     def stream(self, k0, k1, size=None):
         """16-bit RGB frames k0 … k1-1, one after the other."""
